@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../constants/store_constants.dart';
 
 class StoreAppBar extends StatelessWidget {
   const StoreAppBar({

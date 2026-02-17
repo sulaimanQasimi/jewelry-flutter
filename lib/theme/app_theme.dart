@@ -118,24 +118,20 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
-      bottomNavigationBarTheme: NavigationBarThemeData(
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.surfaceContainer,
-        indicatorColor: AppColors.primaryContainer,
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: AppColors.onSurfaceVariant,
         elevation: 0,
-        height: 64,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return GoogleFonts.vazirmatn(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primary,
-            );
-          }
-          return GoogleFonts.vazirmatn(
-            fontSize: 12,
-            color: AppColors.onSurfaceVariant,
-          );
-        }),
+        selectedLabelStyle: GoogleFonts.vazirmatn(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: AppColors.primary,
+        ),
+        unselectedLabelStyle: GoogleFonts.vazirmatn(
+          fontSize: 12,
+          color: AppColors.onSurfaceVariant,
+        ),
       ),
       navigationDrawerTheme: NavigationDrawerThemeData(
         backgroundColor: AppColors.surface,

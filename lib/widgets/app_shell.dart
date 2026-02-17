@@ -15,6 +15,9 @@ import '../screens/purchases_screen.dart';
 import '../screens/report_screen.dart';
 import '../screens/sale_product_screen.dart';
 import '../screens/storage_screen.dart';
+import '../screens/store/store_cart_screen.dart';
+import '../screens/store/store_home_screen.dart';
+import '../screens/store/store_list_screen.dart';
 import '../screens/suppliers_screen.dart';
 import '../screens/traders_screen.dart';
 import '../utils/responsive.dart';
@@ -60,7 +63,18 @@ class _AppShellState extends State<AppShell> {
     Widget screen;
     switch (_currentRoute) {
       case AppRoutes.dashboard:
-        screen = const DashboardScreen(inShell: true);
+        screen = StoreHomeScreen(
+          onGetStarted: () => setState(() => _currentRoute = AppRoutes.products),
+        );
+        break;
+      case 'store-list':
+        screen = const StoreListScreen();
+        break;
+      case 'cart':
+        screen = const StoreCartScreen(inShell: true);
+        break;
+      case 'profile':
+        screen = const PlaceholderScreen(title: 'پروفایل', icon: Icons.person);
         break;
       case AppRoutes.saleProduct:
         screen = const SaleProductScreen(inShell: true);
@@ -75,7 +89,7 @@ class _AppShellState extends State<AppShell> {
         screen = const PlaceholderScreen(title: 'خرید شکسته', icon: Icons.extension);
         break;
       case AppRoutes.products:
-        screen = const ProductsScreen(inShell: true);
+        screen = const StoreListScreen();
         break;
       case AppRoutes.productMasters:
         screen = const ProductMastersScreen(inShell: true);
@@ -156,29 +170,31 @@ class _AppShellState extends State<AppShell> {
       AppRoutes.report: 'گزارشات',
       AppRoutes.companyInfo: 'درباره ما',
     };
-    return titles[_currentRoute] ?? 'داشبورد';
+    return titles[_currentRoute] ??
+        (_currentRoute == 'cart' ? 'سبد خرید' : _currentRoute == 'profile' ? 'پروفایل' : 'داشبورد');
   }
 
   @override
   Widget build(BuildContext context) {
     final isMobile = Responsive.isMobile(context);
     final effectiveRoute = _currentRoute;
-    final showPlaceholder = effectiveRoute == 'cart' || effectiveRoute == 'profile';
+    final hideAppBar = effectiveRoute == AppRoutes.dashboard ||
+        effectiveRoute == 'store-list';
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(showPlaceholder
-              ? (effectiveRoute == 'cart' ? 'سبد خرید' : 'پروفایل')
-              : _currentTitle()),
-          leading: Builder(
-            builder: (context) => IconButton(
-              icon: const Icon(Icons.menu),
-              onPressed: () => Scaffold.of(context).openDrawer(),
-            ),
-          ),
-        ),
+        appBar: hideAppBar
+            ? null
+            : AppBar(
+                title: Text(_currentTitle()),
+                leading: Builder(
+                  builder: (context) => IconButton(
+                    icon: const Icon(Icons.menu),
+                    onPressed: () => Scaffold.of(context).openDrawer(),
+                  ),
+                ),
+              ),
         drawer: AppDrawer(
           currentRoute: _currentRoute,
           onRouteSelected: (route) => setState(() => _currentRoute = route),
@@ -187,15 +203,10 @@ class _AppShellState extends State<AppShell> {
           duration: const Duration(milliseconds: 300),
           switchInCurve: Curves.easeInOutCubic,
           switchOutCurve: Curves.easeInOutCubic,
-          child: showPlaceholder
-              ? KeyedSubtree(
-                  key: ValueKey<String>(effectiveRoute),
-                  child: PlaceholderScreen(
-                    title: effectiveRoute == 'cart' ? 'سبد خرید' : 'پروفایل',
-                    icon: effectiveRoute == 'cart' ? Icons.shopping_cart : Icons.person,
-                  ),
-                )
-              : _buildBody(),
+          child: KeyedSubtree(
+            key: ValueKey<String>(effectiveRoute),
+            child: _buildBody(),
+          ),
         ),
         bottomNavigationBar: isMobile
             ? LuxuryBottomNav(

@@ -4,6 +4,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/auth_provider.dart';
+import 'providers/cart_provider.dart';
+import 'providers/store_provider.dart';
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_shell.dart';
@@ -37,8 +39,14 @@ class JewelryStoreApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => AuthProvider(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => CartProvider()),
+        ProxyProvider<AuthProvider, StoreProvider>(
+          update: (_, auth, __) => StoreProvider(auth.apiClient),
+        ),
+      ],
       child: MaterialApp(
         title: 'سیستم مدیریت زرگری',
         debugShowCheckedModeBanner: false,
@@ -67,6 +75,7 @@ class JewelryStoreApp extends StatelessWidget {
     );
   }
 }
+
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

@@ -32,6 +32,8 @@ class AppColors {
   static const Color onSurface = Color(0xFFE6E1E5);
   static const Color onSurfaceVariant = Color(0xFFCAC4D0);
   static const Color outline = Color(0xFF938F99);
+  static const Color textPrimary = Color(0xFFE6E1E5);
+  static const Color textSecondary = Color(0xFFCAC4D0);
 
   // Semantic
   static const Color error = Color(0xFFF2B8B5);
