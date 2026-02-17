@@ -1,0 +1,11 @@
+gradle-wrapper.jar
+/.gradle
+/captures/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# CI/CD uses committed keystore (key.properties, app-release.keystore)
+# For production, use secrets and remove these from git
