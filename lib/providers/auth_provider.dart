@@ -1,22 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../database/database_helper.dart';
 import '../services/auth_service.dart';
-import '../services/api/auth_api.dart';
 import '../services/api_client.dart';
+import '../services/password_helper.dart';
 
 class AuthProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();
+  final DatabaseHelper _db = DatabaseHelper();
   ApiClient? _apiClient;
-  AuthApi? _authApi;
 
   ApiClient get apiClient {
     _apiClient ??= ApiClient(_authService);
     return _apiClient!;
-  }
-
-  AuthApi get authApi {
-    _authApi ??= AuthApi(apiClient);
-    return _authApi!;
   }
 
   bool _isLoading = false;
@@ -36,27 +32,82 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await authApi.login(emailOrUsername, password);
-      if (response.success && response.token != null) {
-        final user = response.user;
-        await _authService.saveToken(
-          response.token!,
-          userId: user?['id']?.toString(),
-          name: user?['name']?.toString(),
-          role: user?['role']?.toString(),
-        );
-        _isLoading = false;
-        _error = null;
-        notifyListeners();
-        return true;
-      } else {
-        _error = response.message ?? 'اطلاعات ورود نادرست است';
+      final user = await _db.findUserByEmailOrUsername(emailOrUsername);
+      if (user == null) {
+        _error = 'کاربری با این ایمیل یا نام کاربری یافت نشد';
         _isLoading = false;
         notifyListeners();
         return false;
       }
+      final storedHash = user['password_hash'] as String?;
+      if (storedHash == null || !PasswordHelper.verifyPassword(password, storedHash)) {
+        _error = 'رمز عبور نادرست است';
+        _isLoading = false;
+        notifyListeners();
+        return false;
+      }
+      final userId = user['id']?.toString();
+      final name = user['name']?.toString() ?? user['email']?.toString() ?? '';
+      final role = user['role']?.toString() ?? 'user';
+      await _authService.saveToken(
+        'local_$userId',
+        userId: userId,
+        name: name,
+        role: role,
+      );
+      _isLoading = false;
+      _error = null;
+      notifyListeners();
+      return true;
     } catch (e) {
-      _error = 'خطا در اتصال به سرور';
+      _error = 'خطا در ورود';
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Sign up a new user (stored in SQLite).
+  Future<bool> signUp({
+    required String email,
+    String? username,
+    required String password,
+    String? name,
+  }) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final existing = await _db.findUserByEmailOrUsername(email);
+      if (existing != null) {
+        _error = 'این ایمیل یا نام کاربری قبلاً ثبت شده است';
+        _isLoading = false;
+        notifyListeners();
+        return false;
+      }
+      if (username != null && username.trim().isNotEmpty) {
+        final byUsername = await _db.findUserByEmailOrUsername(username);
+        if (byUsername != null) {
+          _error = 'این نام کاربری قبلاً ثبت شده است';
+          _isLoading = false;
+          notifyListeners();
+          return false;
+        }
+      }
+      final passwordHash = PasswordHelper.hashPassword(password);
+      await _db.insertUser(
+        email: email,
+        username: username?.trim().isEmpty == true ? null : username,
+        passwordHash: passwordHash,
+        name: name,
+      );
+      _isLoading = false;
+      _error = null;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _error = 'خطا در ثبت نام';
       _isLoading = false;
       notifyListeners();
       return false;
@@ -66,7 +117,6 @@ class AuthProvider extends ChangeNotifier {
   Future<void> logout() async {
     await _authService.logout();
     _apiClient = null;
-    _authApi = null;
     notifyListeners();
   }
 

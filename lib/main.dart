@@ -7,6 +7,7 @@ import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/store_provider.dart';
 import 'screens/login_screen.dart';
+import 'screens/signup_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_shell.dart';
 
@@ -43,8 +44,10 @@ class JewelryStoreApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => CartProvider()),
-        ProxyProvider<AuthProvider, StoreProvider>(
-          update: (_, auth, __) => StoreProvider(auth.apiClient),
+        ChangeNotifierProxyProvider<AuthProvider, StoreProvider>(
+          create: (context) =>
+              StoreProvider(context.read<AuthProvider>().apiClient),
+          update: (_, auth, previous) => previous!,
         ),
       ],
       child: MaterialApp(
@@ -65,6 +68,8 @@ class JewelryStoreApp extends StatelessWidget {
               return _buildPageRoute(const SplashScreen(), settings);
             case '/login':
               return _buildPageRoute(const LoginScreen(), settings);
+            case '/signup':
+              return _buildPageRoute(const SignupScreen(), settings);
             case '/dashboard':
               return _buildPageRoute(const AppShell(), settings);
             default:

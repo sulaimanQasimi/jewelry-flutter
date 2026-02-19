@@ -8,6 +8,8 @@ class GoldGradientText extends StatelessWidget {
   final double? fontSize;
   final FontWeight? fontWeight;
   final TextAlign? textAlign;
+  /// Optional style; fontSize/fontWeight are merged with defaults.
+  final TextStyle? style;
 
   const GoldGradientText({
     super.key,
@@ -15,6 +17,7 @@ class GoldGradientText extends StatelessWidget {
     this.fontSize,
     this.fontWeight,
     this.textAlign,
+    this.style,
   });
 
   @override
@@ -25,9 +28,9 @@ class GoldGradientText extends StatelessWidget {
       child: Text(
         text,
         textAlign: textAlign ?? TextAlign.center,
-        style: TextStyle(
-          fontSize: fontSize ?? 28,
-          fontWeight: fontWeight ?? FontWeight.bold,
+        style: (style ?? const TextStyle()).copyWith(
+          fontSize: fontSize ?? style?.fontSize ?? 28,
+          fontWeight: fontWeight ?? style?.fontWeight ?? FontWeight.bold,
           color: Colors.white,
         ),
       ),
