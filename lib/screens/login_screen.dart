@@ -265,40 +265,28 @@ class _LoginScreenState extends State<LoginScreen> {
                     ).animate().fadeIn(delay: 550.ms).slideY(begin: 0.12, end: 0, curve: Curves.easeOut),
                     const SizedBox(height: 24),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Expanded(
-                          child: Container(
-                            height: 1,
-                            color: LuxuryColors.champagneGold.withOpacity(0.35),
+                        Text(
+                          'حساب ندارید؟ ',
+                          style: playfair(
+                            color: LuxuryColors.softChampagne.withOpacity(0.8),
+                            fontSize: 14,
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).pushReplacementNamed('/signup'),
                           child: Text(
-                            'یا',
+                            'ثبت نام',
                             style: playfair(
-                              color: LuxuryColors.softChampagne.withOpacity(0.7),
-                              fontSize: 13,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: LuxuryColors.champagneGold,
                             ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Container(
-                            height: 1,
-                            color: LuxuryColors.champagneGold.withOpacity(0.35),
                           ),
                         ),
                       ],
                     ).animate().fadeIn(delay: 600.ms),
-                    const SizedBox(height: 20),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _SocialButton(icon: Icons.g_mobiledata_rounded, onTap: () {}),
-                        const SizedBox(width: 16),
-                        _SocialButton(icon: Icons.apple, onTap: () {}),
-                      ],
-                    ).animate().fadeIn(delay: 650.ms).slideY(begin: 0.08, end: 0, curve: Curves.easeOut),
                   ],
                 ),
               ),
@@ -307,38 +295,5 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     ).animate().fadeIn(delay: 280.ms).scale(begin: const Offset(0.95, 0.95), end: const Offset(1, 1), curve: Curves.easeOutCubic);
-  }
-}
-
-class _SocialButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _SocialButton({required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-          decoration: BoxDecoration(
-            color: LuxuryColors.champagneFill(0.15),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: LuxuryColors.softChampagne.withOpacity(0.2),
-            ),
-          ),
-          child: Icon(
-            icon,
-            size: 28,
-            color: LuxuryColors.softChampagne.withOpacity(0.9),
-          ),
-        ),
-      ),
-    );
   }
 }

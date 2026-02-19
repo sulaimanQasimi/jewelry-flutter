@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
@@ -12,7 +11,7 @@ import '../widgets/luxury/custom_luxury_text_field.dart';
 import '../widgets/luxury/gold_gradient_text.dart';
 import '../widgets/luxury/gold_gradient.dart';
 import '../widgets/luxury/luxury_button.dart';
-import '../widgets/luxury/sparkle_overlay';
+import '../widgets/luxury/sparkle_overlay.dart';
 
 const String _kLottieDiamondUrl =
     'https://assets1.lottiefiles.com/packages/lf20_ydo1amjm.json';
