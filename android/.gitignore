@@ -7,5 +7,6 @@ gradle-wrapper.jar
 GeneratedPluginRegistrant.java
 .cxx/
 
-# CI/CD uses committed keystore (key.properties, app-release.keystore)
-# For production, use secrets and remove these from git
+# Release signing - never commit these; use CI secrets or local-only
+key.properties
+*.jks
